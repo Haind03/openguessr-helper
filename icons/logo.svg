@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="OpenGuessr Helper logo">
+  <rect width="128" height="128" rx="28" fill="#18181b"/>
+  <path d="M64 114C50 95 28 77 28 51a36 36 0 0 1 72 0c0 26-22 44-36 63Z" fill="#22c55e"/>
+  <circle cx="64" cy="51" r="23" fill="#f4f4f5"/>
+  <g fill="none" stroke="#18181b" stroke-width="4">
+    <ellipse cx="64" cy="51" rx="10" ry="21"/>
+    <path d="M41 51h46"/>
+  </g>
+</svg>
