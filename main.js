@@ -1,9 +1,8 @@
 // Phần 3: nối các phần còn lại với nhau.
 
-const state = { open: false, loc: null, auto: false, hidden: false, hint: false };
+const state = { open: false, loc: null, auto: false, hidden: false };
 const render = createPanel({ onAuto: toggleAuto });
 const setAuto = createAuto();
-const setHint = createHint();
 
 function toggle() {
   state.open = !state.open;
@@ -20,11 +19,6 @@ function toggleAuto() {
   state.auto = !state.auto;
   setAuto(state.auto);
   render(state);
-}
-
-function toggleHint() {
-  state.hint = !state.hint;
-  setHint(state.hint);
 }
 
 // Sang ván mới, game đổi src của iframe. Tự ẩn đáp án để bạn đoán trước.
@@ -51,7 +45,7 @@ window.addEventListener("message", (event) => {
 
 document.addEventListener("keydown", (e) => {
   if (!e.altKey || e.repeat) return;
-  const action = { KeyL: toggle, KeyA: toggleAuto, KeyH: toggleHidden, KeyP: toggleHint }[e.code];
+  const action = { KeyL: toggle, KeyA: toggleAuto, KeyH: toggleHidden }[e.code];
   if (!action) return;
   e.preventDefault();
   action();
