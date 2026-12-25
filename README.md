@@ -14,6 +14,7 @@ A Chrome and Edge extension (Manifest V3) for [OpenGuessr](https://openguessr.co
 - Drops the pin at a random distance of 100 to 200 km from the real location, then submits.
 - Continues automatically when the next round loads.
 - Works in normal Street View, in NMPZ and in Image Guessr.
+- Prefer placing the pin yourself? Press Alt+P and a small black dot appears on the guess map at the real location. It never blocks your clicks.
 - Small and faint, so it stays out of the way of the game.
 
 ## Installation
@@ -93,6 +94,7 @@ You do not need these for normal use.
 | `Alt+A` | Same as clicking the dot |
 | `Alt+L` | Show the coordinates and a small map |
 | `Alt+H` | Hide or show the dot (does not turn auto pick off) |
+| `Alt+P` | Show or hide the black dot that marks the real location on the guess map |
 
 ## Project structure
 
@@ -103,6 +105,7 @@ You do not need these for normal use.
 | `location.js` | Reads the coordinates from the Street View iframe, the round image or the game's location data |
 | `panel.js` | User interface |
 | `auto.js` | Drops the pin and submits |
+| `hint.js` | Black dot on the guess map for placing your own pin |
 | `main.js` | State, shortcuts and new round detection |
 | `icons/` | Logo and extension icons |
 
