@@ -11,7 +11,7 @@ A Chrome and Edge extension (Manifest V3) for [OpenGuessr](https://openguessr.co
 ## Features
 
 - One button: click the dot to turn auto pick on, click again to turn it off.
-- Drops the pin at a random distance of 100 to 200 km from the real location, then submits.
+- Drops the pin right next to the real location (100 to 500 m), then submits.
 - Continues automatically when the next round loads.
 - Works in normal Street View, in NMPZ and in Image Guessr.
 - Small and faint, so it stays out of the way of the game.
@@ -81,8 +81,8 @@ Edit the constants at the top of `auto.js`:
 |---|---|---|
 | `STABLE_MS` | `1500` | How long the coordinates must stay unchanged before picking (ms) |
 | `PIN_ZOOM` | `7` | Map zoom level used to drop the pin |
-| `OFFSET_MIN_KM` | `100` | Minimum offset (km) |
-| `OFFSET_MAX_KM` | `200` | Maximum offset (km) |
+| `OFFSET_MIN_KM` | `0.1` | Minimum offset (km) |
+| `OFFSET_MAX_KM` | `0.5` | Maximum offset (km) |
 
 ## Optional shortcuts
 

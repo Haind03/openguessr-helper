@@ -1,9 +1,9 @@
 // Phần 4: tự cắm ghim lệch ngẫu nhiên 100 - 200 km và submit.
 
 const STABLE_MS = 1500; // tọa độ phải đứng yên chừng này mới bấm, tránh dùng nhầm tọa độ ván trước
-const PIN_ZOOM = 7; // giảm zoom để bao quát khoảng lệch 100 - 200 km
-const OFFSET_MIN_KM = 100;
-const OFFSET_MAX_KM = 200;
+const PIN_ZOOM = 7; // zoom đủ để cắm ghim chính xác quanh điểm thật
+const OFFSET_MIN_KM = 0.1; // ghim gần sát vị trí thật, chỉ lệch 100 - 500 m
+const OFFSET_MAX_KM = 0.5;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // Tạo tọa độ mới cách vị trí gốc từ minKm đến maxKm theo một hướng ngẫu nhiên
