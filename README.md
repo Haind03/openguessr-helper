@@ -13,6 +13,7 @@ A Chrome and Edge extension (Manifest V3) for [OpenGuessr](https://openguessr.co
 - One button: click the dot to turn auto pick on, click again to turn it off.
 - Drops the pin at a random distance of 100 to 200 km from the real location, then submits.
 - Continues automatically when the next round loads.
+- Works in normal Street View, in NMPZ and in Image Guessr.
 - Small and faint, so it stays out of the way of the game.
 
 ## Installation
@@ -98,7 +99,8 @@ You do not need these for normal use.
 | File | Purpose |
 |---|---|
 | `manifest.json` | Extension manifest |
-| `location.js` | Reads the coordinates from the Street View iframe |
+| `inject.js` | Runs in the page world and listens to the game's own location requests (NMPZ and Image Guessr) |
+| `location.js` | Reads the coordinates from the Street View iframe, the round image or the game's location data |
 | `panel.js` | User interface |
 | `auto.js` | Drops the pin and submits |
 | `main.js` | State, shortcuts and new round detection |

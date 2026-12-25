@@ -37,6 +37,12 @@ new MutationObserver(onFrameChange).observe(document.body, {
   attributeFilter: ["src"],
 });
 
+// Chế độ NMPZ không còn iframe, mỗi ván inject.js nghe được một tín hiệu mạng mới.
+// location.js đăng ký nghe trước nên khi tới lượt đây thì tọa độ đã kịp cập nhật.
+window.addEventListener("message", (event) => {
+  if (event.source === window && event.data?.source === "ogh-net") onFrameChange();
+});
+
 document.addEventListener("keydown", (e) => {
   if (!e.altKey || e.repeat) return;
   const action = { KeyL: toggle, KeyA: toggleAuto, KeyH: toggleHidden }[e.code];

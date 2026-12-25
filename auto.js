@@ -88,7 +88,7 @@ function createAuto() {
   async function tick() {
     if (busy) return;
     const loc = inActiveRound() ? readLocation() : null;
-    const nextKey = loc && `${loc.lat},${loc.lng}`;
+    const nextKey = loc && roundKey(); // kể cả ảnh để phân biệt các ván chung tọa độ
     if (nextKey !== key) {
       key = nextKey;
       since = Date.now();
