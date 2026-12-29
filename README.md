@@ -6,14 +6,17 @@
 
 A Chrome and Edge extension (Manifest V3) for [OpenGuessr](https://openguessr.com). Click one small dot and it drops a pin near the real location and submits the round for you.
 
-> For solo practice in Singleplayer only. Do not use it against other people. The extension does not check the game mode, so turn auto pick off before joining a multiplayer room.
+> For solo practice in Singleplayer only. Do not use it against other people. The extension pauses automatically in multiplayer rooms, duels and tournaments.
 
 ## Features
 
 - One button: click the dot to turn auto pick on, click again to turn it off.
 - Drops the pin right next to the real location (100 to 500 m), then submits.
+- Checks the pin on the map before pressing Guess, so a misplaced pin is never submitted.
 - Continues automatically when the next round loads.
-- Works in normal Street View, in NMPZ and in Image Guessr.
+- Works in every game mode: Street View, NMPZ, Image Guessr, Country Guessr and Meta Guessr.
+- In Country Guessr, picks the right country flag out of the six options.
+- Pauses by itself while you are in a multiplayer room, duel or tournament, so it only helps in solo practice.
 - Small and faint, so it stays out of the way of the game.
 
 ## Installation
@@ -99,10 +102,10 @@ You do not need these for normal use.
 | File | Purpose |
 |---|---|
 | `manifest.json` | Extension manifest |
-| `inject.js` | Runs in the page world and listens to the game's own location requests (NMPZ and Image Guessr) |
-| `location.js` | Reads the coordinates from the Street View iframe, the round image or the game's location data |
+| `inject.js` | Runs in the page world and listens to the game's own location requests, search calls and multiplayer socket |
+| `location.js` | Reads the coordinates and country code from the Street View iframe, the round image, the game's location data or search calls |
 | `panel.js` | User interface |
-| `auto.js` | Drops the pin and submits |
+| `auto.js` | Drops the pin (or picks the country), verifies it and submits |
 | `main.js` | State, shortcuts and new round detection |
 | `icons/` | Logo and extension icons |
 

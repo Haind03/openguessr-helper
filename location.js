@@ -1,4 +1,13 @@
-// Phần 1: đọc tọa độ. Không đụng tới giao diện.
+// Phần 1: đọc tọa độ và nhận diện chế độ chơi. Không đụng tới giao diện.
+//
+// Nguồn tọa độ theo thứ tự tin cậy, ván nào có nguồn tốt hơn thì dùng nguồn đó:
+// 1. src của iframe Street View (chế độ thường, Meta Guessr, Country Guessr,
+//    Image Guessr đều vẫn có iframe này nằm dưới lớp phủ của mình).
+// 2. Ảnh đang hiện trên màn hình khớp với mục nào trong batch (Image Guessr).
+// 3. SingleImageSearch game vừa tra cho ván NMPZ không có panoramaId.
+// 4. Batch theo số ván đã chơi (Country Guessr, NMPZ có panoramaId).
+//    Chỉ dùng khi đang chơi đơn, phòng multiplayer không tiêu batch này.
+// Sang ván mới (màn kết quả đóng lại) thì bỏ nguồn 3 và batch tiêu thêm một mục.
 
 // Nhận src của iframe Street View, trả về { lat, lng } hoặc null.
 function parseLocation(src) {
@@ -19,10 +28,11 @@ function parseLocation(src) {
   return { lat, lng };
 }
 
-// Nguồn phụ khi không có iframe (chế độ NMPZ): tin do inject.js nghe mạng gửi sang.
-let batch = []; // 5 vị trí game vừa lấy, mỗi mục là [lat, lng, imageUrl]
+// Tin do inject.js nghe mạng gửi sang.
+let batch = []; // 5 vị trí game vừa lấy, mỗi mục là [lat, lng, additionalData]
 let batchIndex = 0; // game tiêu từng mục của batch theo thứ tự, một mục mỗi ván
-let searched = null; // tọa độ game vừa tra SingleImageSearch, một lần mỗi ván
+let searched = null; // tọa độ game vừa tra SingleImageSearch, chỉ dùng trong ván đó
+let withOthers = false; // đang có phòng multiplayer (PlaySocket)
 
 window.addEventListener("message", (event) => {
   if (event.source !== window) return;
@@ -31,22 +41,27 @@ window.addEventListener("message", (event) => {
   if (data.type === "batch") {
     batch = data.locations;
     batchIndex = 0; // batch mới tới đúng lúc game tiêu mục đầu tiên
+    searched = null; // tọa độ tra của ván cũ hết giá trị
   }
   if (data.type === "search") searched = data.loc;
+  if (data.type === "live") withOthers = data.on;
 });
 
-// inject.js chạy trước mình nên có thể đã gửi batch từ lúc trang vừa tải, xin gửi lại.
+// inject.js chạy trước mình nên có thể đã gửi tin từ lúc trang vừa tải, xin gửi lại.
 window.postMessage({ source: "ogh-net", type: "ogh-hello" }, "*");
 
-// Màn hình kết quả biến mất là đã sang ván mới, batch tiêu thêm một mục.
-// Map NMPZ có panoramaId nên game không tra theo tọa độ nữa, còn cách này để biết ván hiện tại là mục nào.
+// Màn hình kết quả đóng lại là đã sang ván mới: batch tiêu thêm một mục,
+// tọa độ SingleImageSearch của ván cũ cũng bỏ đi.
 function watchRoundAdvance() {
   const holder = document.querySelector("#map-holder");
   if (!holder) return setTimeout(watchRoundAdvance, 500);
   let hadResult = false;
   new MutationObserver(() => {
     const hasResult = holder.classList.contains("map-holder-to-result");
-    if (hadResult && !hasResult) batchIndex += 1;
+    if (hadResult && !hasResult) {
+      batchIndex += 1;
+      searched = null;
+    }
     hadResult = hasResult;
   }).observe(holder, { attributes: true, attributeFilter: ["class"] });
 }
@@ -66,22 +81,65 @@ function usable([lat, lng]) {
 function matchImageLocation() {
   const shown = shownImage();
   if (!shown) return null;
-  const hit = batch.find((l) => l[2] && (l[2] === shown || decodeURIComponent(l[2]) === decodeURIComponent(shown)));
+  const hit = batch.find((l) => {
+    const url = l[2]?.imageUrl;
+    return url && (url === shown || decodeURIComponent(url) === decodeURIComponent(shown));
+  });
   return usable(hit ?? []);
 }
 
 // Vị trí theo số ván đã chơi trong batch hiện tại.
 function batchLocation() {
+  if (withOthers) return null; // phòng multiplayer không tiêu batch của chơi đơn
   return usable(batch[batchIndex] ?? []);
 }
 
-// Danh tính một ván: tọa độ cộng thêm ảnh đang hiện. Image Guessr có những ván
-// khác nhau chung một tọa độ thành phố, chỉ lệch ảnh nên phải tính cả ảnh vào.
+// Mã nước ISO của ván Country Guessr, nằm trong additionalData của mục batch.
+function roundCountry() {
+  if (withOthers) return null;
+  return batch[batchIndex]?.[2]?.country ?? null;
+}
+
+// Bảng tên vùng game dùng riêng cho cờ (getCountryName của game có bảng này).
+const flagRegionNames = {
+  EsCt: "Catalonia",
+  EsGa: "Galicia",
+  EsPv: "Basque Country",
+  GbEng: "England",
+  GbNir: "Northern Ireland",
+  GbSct: "Scotland",
+  GbWls: "Wales",
+};
+
+let regionNames;
+// Tên nước như game hiển thị: y hệt getCountryName của game (bảng vùng riêng
+// trước, Intl.DisplayNames sau) để so khớp nút cờ không bao giờ lệch chuỗi.
+function countryName(code) {
+  if (!code) return null;
+  const iso = String(code).toUpperCase();
+  const region = Object.entries(flagRegionNames).find(([key]) => key.toUpperCase() === iso);
+  if (region) return region[1];
+  try {
+    regionNames ??= new Intl.DisplayNames(["en"], { type: "region" });
+    const name = regionNames.of(iso);
+    return name === iso ? null : name;
+  } catch {
+    return null;
+  }
+}
+
+// Danh tính một ván: tọa độ, cộng ảnh đang hiện (Image Guessr có những ván
+// khác nhau chung một tọa độ thành phố) và mã nước (Country Guessr đổi nước
+// mỗi ván, phải tính vào để không nhầm ván cũ).
 function roundKey() {
   const loc = readLocation();
   if (!loc) return null;
+  const parts = [`${loc.lat},${loc.lng}`];
   const url = shownImage();
-  return url ? `${loc.lat},${loc.lng}|${url}` : `${loc.lat},${loc.lng}`;
+  if (url) parts.push(url);
+  const code = roundCountry();
+  if (code) parts.push(code);
+  return parts.join("|");
 }
 
 function readLocation() {
@@ -89,5 +147,10 @@ function readLocation() {
     const loc = parseLocation(frame.src);
     if (loc) return loc;
   }
-  return matchImageLocation() ?? batchLocation() ?? usable([searched?.lat, searched?.lng]);
+  return matchImageLocation() ?? usable([searched?.lat, searched?.lng]) ?? batchLocation();
+}
+
+// Cho auto.js: đang ở phòng với người khác thì không tự chọn.
+function isWithOthers() {
+  return withOthers;
 }

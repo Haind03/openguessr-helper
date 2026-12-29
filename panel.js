@@ -51,14 +51,22 @@ function createPanel({ onAuto }) {
   });
 
   // Vẽ lại toàn bộ theo trạng thái. Muốn thêm tính năng hiển thị thì sửa ở đây.
-  return function render({ open, loc, auto, hidden }) {
+  return function render({ open, loc, auto, hidden, country, live }) {
     host.style.display = hidden ? "none" : "";
-    $(".auto").title = auto ? "Tự chọn: Bật (Alt+A)" : "Tự chọn: Tắt (Alt+A)";
+    $(".auto").title = live
+      ? auto
+        ? "Tự chọn: Bật, tạm dừng trong phòng multiplayer (Alt+A)"
+        : "Tự chọn: Tắt (Alt+A)"
+      : auto
+        ? "Tự chọn: Bật (Alt+A)"
+        : "Tự chọn: Tắt (Alt+A)";
     $(".auto").setAttribute("aria-pressed", String(auto));
     $(".body").hidden = !open;
     if (!open) return;
 
-    $(".coords").textContent = loc ? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}` : "Chưa có ván nào";
+    $(".coords").textContent = loc
+      ? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}${country ? ` — ${country}` : ""}`
+      : "Chưa có ván nào";
     copy.hidden = !loc;
     const map = $(".map");
     map.hidden = !loc;
