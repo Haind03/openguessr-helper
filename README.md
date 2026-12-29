@@ -6,7 +6,7 @@
 
 A Chrome and Edge extension (Manifest V3) for [OpenGuessr](https://openguessr.com). Click one small dot and it drops a pin near the real location and submits the round for you.
 
-> For solo practice in Singleplayer only. Do not use it against other people. The extension pauses automatically in multiplayer rooms, duels and tournaments.
+> For solo practice in Singleplayer only. Do not use it against other people. The extension does not block you in multiplayer rooms, so turn auto pick off (Alt+A) before joining one.
 
 ## Features
 
@@ -16,7 +16,7 @@ A Chrome and Edge extension (Manifest V3) for [OpenGuessr](https://openguessr.co
 - Continues automatically when the next round loads.
 - Works in every game mode: Street View, NMPZ, Image Guessr, Country Guessr and Meta Guessr.
 - In Country Guessr, picks the right country flag out of the six options.
-- Pauses by itself while you are in a multiplayer room, duel or tournament, so it only helps in solo practice.
+- Shows a note on the dot when you are in a multiplayer room, and ignores stale solo-practice data there.
 - Small and faint, so it stays out of the way of the game.
 
 ## Installation

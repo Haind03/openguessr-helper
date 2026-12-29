@@ -240,7 +240,6 @@ function createAuto() {
       since = Date.now();
     }
     if (!key || key === doneKey || key === stuckKey || Date.now() - since < STABLE_MS) return;
-    if (isWithOthers()) return; // đang ở phòng với người khác, chỉ luyện tập một mình
 
     busy = true;
     try {

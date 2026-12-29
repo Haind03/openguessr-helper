@@ -55,7 +55,7 @@ function createPanel({ onAuto }) {
     host.style.display = hidden ? "none" : "";
     $(".auto").title = live
       ? auto
-        ? "Tự chọn: Bật, tạm dừng trong phòng multiplayer (Alt+A)"
+        ? "Tự chọn: Bật — đang ở phòng multiplayer (Alt+A)"
         : "Tự chọn: Tắt (Alt+A)"
       : auto
         ? "Tự chọn: Bật (Alt+A)"
