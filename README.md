@@ -16,6 +16,7 @@ A Chrome and Edge extension (Manifest V3) for [OpenGuessr](https://openguessr.co
 - Continues automatically when the next round loads.
 - Works in every game mode: Street View, NMPZ, Image Guessr, Country Guessr and Meta Guessr.
 - In Country Guessr, picks the right country flag out of the six options.
+- In multiplayer rooms, reads the round location straight from the room socket, so NMPZ and Country Guessr rooms work too.
 - Shows a note on the dot when you are in a multiplayer room, and ignores stale solo-practice data there.
 - Small and faint, so it stays out of the way of the game.
 
@@ -102,7 +103,7 @@ You do not need these for normal use.
 | File | Purpose |
 |---|---|
 | `manifest.json` | Extension manifest |
-| `inject.js` | Runs in the page world and listens to the game's own location requests, search calls and multiplayer socket |
+| `inject.js` | Runs in the page world and listens to the game's own location requests, search calls and multiplayer room socket |
 | `location.js` | Reads the coordinates and country code from the Street View iframe, the round image, the game's location data or search calls |
 | `panel.js` | User interface |
 | `auto.js` | Drops the pin (or picks the country), verifies it and submits |

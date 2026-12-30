@@ -5,7 +5,9 @@
 //    Image Guessr đều vẫn có iframe này nằm dưới lớp phủ của mình).
 // 2. Ảnh đang hiện trên màn hình khớp với mục nào trong batch (Image Guessr).
 // 3. SingleImageSearch game vừa tra cho ván NMPZ không có panoramaId.
-// 4. Batch theo số ván đã chơi (Country Guessr, NMPZ có panoramaId).
+// 4. mploc nghe từ PlaySocket: vị trí ván trong phòng multiplayer (NMPZ trong
+//    phòng không iframe, World luôn kèm panoramaId nên không có nguồn 3).
+// 5. Batch theo số ván đã chơi (Country Guessr, NMPZ có panoramaId).
 //    Chỉ dùng khi đang chơi đơn, phòng multiplayer không tiêu batch này.
 // Sang ván mới (màn kết quả đóng lại) thì bỏ nguồn 3 và batch tiêu thêm một mục.
 
@@ -32,6 +34,7 @@ function parseLocation(src) {
 let batch = []; // 5 vị trí game vừa lấy, mỗi mục là [lat, lng, additionalData]
 let batchIndex = 0; // game tiêu từng mục của batch theo thứ tự, một mục mỗi ván
 let searched = null; // tọa độ game vừa tra SingleImageSearch, chỉ dùng trong ván đó
+let roomLocation = null; // [lat, lng, additionalData] nghe từ PlaySocket, chỉ có trong phòng
 let withOthers = false; // đang có phòng multiplayer (PlaySocket)
 
 window.addEventListener("message", (event) => {
@@ -44,14 +47,19 @@ window.addEventListener("message", (event) => {
     searched = null; // tọa độ tra của ván cũ hết giá trị
   }
   if (data.type === "search") searched = data.loc;
-  if (data.type === "live") withOthers = data.on;
+  if (data.type === "mploc") roomLocation = data.location; // phòng vừa đổi vị trí ván
+  if (data.type === "live") {
+    withOthers = data.on;
+    if (!withOthers) roomLocation = null; // rời phòng thì bỏ dữ liệu của phòng
+  }
 });
 
 // inject.js chạy trước mình nên có thể đã gửi tin từ lúc trang vừa tải, xin gửi lại.
 window.postMessage({ source: "ogh-net", type: "ogh-hello" }, "*");
 
 // Màn hình kết quả đóng lại là đã sang ván mới: batch tiêu thêm một mục,
-// tọa độ SingleImageSearch của ván cũ cũng bỏ đi.
+// tọa độ SingleImageSearch của ván cũ cũng bỏ đi. Ván trong phòng multiplayer
+// không tiêu batch của chơi đơn.
 function watchRoundAdvance() {
   const holder = document.querySelector("#map-holder");
   if (!holder) return setTimeout(watchRoundAdvance, 500);
@@ -59,7 +67,7 @@ function watchRoundAdvance() {
   new MutationObserver(() => {
     const hasResult = holder.classList.contains("map-holder-to-result");
     if (hadResult && !hasResult) {
-      batchIndex += 1;
+      if (!withOthers) batchIndex += 1;
       searched = null;
     }
     hadResult = hasResult;
@@ -94,9 +102,10 @@ function batchLocation() {
   return usable(batch[batchIndex] ?? []);
 }
 
-// Mã nước ISO của ván Country Guessr, nằm trong additionalData của mục batch.
+// Mã nước ISO của ván Country Guessr: additionalData của mục batch khi chơi đơn,
+// additionalData trong tin nhắn socket khi ở phòng.
 function roundCountry() {
-  if (withOthers) return null;
+  if (withOthers) return roomLocation?.[2]?.country ?? null;
   return batch[batchIndex]?.[2]?.country ?? null;
 }
 
@@ -147,7 +156,9 @@ function readLocation() {
     const loc = parseLocation(frame.src);
     if (loc) return loc;
   }
-  return matchImageLocation() ?? usable([searched?.lat, searched?.lng]) ?? batchLocation();
+  // Trong phòng, mploc từ socket là nguồn chính (NMPZ không iframe, không tra
+  // SingleImageSearch vì World luôn kèm panoramaId).
+  return matchImageLocation() ?? usable([searched?.lat, searched?.lng]) ?? usable(roomLocation ?? []) ?? batchLocation();
 }
 
 // Cho auto.js: đang ở phòng với người khác thì không tự chọn.
